@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Repetición · Fichas de seguimiento</title>
+
+<!-- PWA / instalación en iPad -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Repetición">
+<meta name="theme-color" content="#9A5A22">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%239A5A22'/%3E%3Cpath d='M22 24 a12 12 0 1 0 2 16 M22 24 v-7 M22 24 h7' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#EEF1EE;
+    --surface:#FFFFFF;
+    --surface-soft:#F6F4F0;
+    --ink:#241A14;
+    --ink-soft:#665448;
+    --ink-faint:#9A8B7E;
+    --line:#E1D9CF;
+    --line-soft:#EEE8E0;
+    --accent:#9A5A22;
+    --accent-dark:#7A4419;
+    --accent-soft:#F1E4D5;
+    --positive:#2E8B57;
+    --positive-soft:#E3F3EA;
+    --negative:#B5572E;
+    --negative-soft:#F7E6DD;
+    --radius-sm:6px;
+    --radius-md:10px;
+    --radius-lg:16px;
+    --shadow-sm:0 1px 2px rgba(36,26,20,0.07);
+    --shadow-md:0 8px 24px rgba(36,26,20,0.10);
+    --font-display: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-eyebrow: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --font-body: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:var(--font-display); margin:0;}
+  input,textarea,select,button{font-family:inherit; font-size:0.95rem; color:var(--ink);}
+  input,textarea,select{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:8px 10px;
+    width:100%;
+  }
+  textarea{resize:vertical; line-height:1.5;}
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent); outline-offset:1px;
+  }
+  ::placeholder{color:var(--ink-faint);}
+
+  .app{
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    min-height:100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:20px 18px 16px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand-badge{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--accent); color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .brand-title{font-size:1.05rem; font-weight:700; margin:0; line-height:1.2;}
+  .brand-sub{font-size:0.78rem; color:var(--ink-soft); margin:2px 0 0; font-family:var(--font-eyebrow); font-style:italic;}
+
+  .sidebar-actions{padding:14px 16px 6px;}
+  .search-wrap{padding:0 16px 10px;}
+  .search-wrap input{border-radius:999px; padding:8px 14px;}
+
+  .plan-list{
+    list-style:none; margin:0; padding:4px 10px 10px;
+    overflow-y:auto; flex:1;
+  }
+  .plan-item{
+    border:1px solid transparent;
+    border-radius:var(--radius-md);
+    padding:10px 12px;
+    margin-bottom:4px;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .plan-item:hover{background:var(--surface-soft);}
+  .plan-item.active{background:var(--accent-soft); border-color:var(--accent);}
+  .plan-item-text{min-width:0;}
+  .plan-item-name{font-weight:600; font-size:0.92rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .plan-item-sub{font-size:0.78rem; color:var(--ink-soft); margin:2px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .plan-item-badge{
+    flex:none; width:10px; height:10px; border-radius:50%;
+    margin-top:5px; background:var(--line);
+  }
+  .plan-item-badge.positiva{background:var(--positive);}
+  .plan-item-badge.negativa{background:var(--negative);}
+
+  .empty-list{padding:24px 14px; text-align:center; color:var(--ink-soft); font-size:0.88rem;}
+
+  .sidebar-footer{
+    border-top:1px solid var(--line-soft);
+    padding:12px 16px 16px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .save-status{font-size:0.76rem; color:var(--ink-faint); margin:6px 2px 0;}
+  .save-status.ok{color:var(--positive);}
+  .save-status.warn{color:var(--negative);}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:1px solid var(--line);
+    background:var(--surface);
+    border-radius:var(--radius-sm);
+    padding:9px 14px;
+    cursor:pointer;
+    font-weight:600;
+    white-space:nowrap;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .btn:hover{background:var(--surface-soft);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:6px 10px; font-size:0.82rem; font-weight:500;}
+  .btn-primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-secondary{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark);}
+  .btn-secondary:hover{background:#e9d8c2;}
+  .btn-ghost{background:transparent; border-color:transparent; color:var(--ink-soft); text-align:left;}
+  .btn-ghost:hover{background:var(--surface-soft); color:var(--ink);}
+  .btn-danger-ghost{background:transparent; border-color:var(--line); color:var(--negative);}
+  .btn-danger-ghost:hover{background:var(--negative-soft); border-color:var(--negative);}
+
+  /* ---------- Workspace ---------- */
+  .workspace{padding:30px 40px 80px; max-width:1020px;}
+  .storage-banner{
+    background:var(--negative-soft); border:1px solid var(--negative);
+    color:var(--ink); border-radius:var(--radius-md);
+    padding:10px 14px; font-size:0.85rem; margin-bottom:18px; display:none;
+  }
+  .storage-banner.show{display:block;}
+
+  .empty-state{
+    margin-top:8vh; text-align:center; color:var(--ink-soft);
+  }
+  .empty-state h2{font-size:1.3rem; margin-bottom:8px; color:var(--ink);}
+  .empty-state p{margin:0 0 18px; font-size:0.95rem;}
+
+  .ficha-header{padding-bottom:6px;}
+  .ficha-header-top{
+    display:flex; flex-direction:column;
+    gap:10px; margin-bottom:14px;
+  }
+  .alumno-input{
+    font-family:var(--font-display);
+    font-size:1.5rem; font-weight:700;
+    border:none; background:transparent; padding:4px 0;
+    border-bottom:2px solid transparent;
+    width:100%;
+  }
+  .alumno-input:focus-visible{border-bottom-color:var(--accent); outline:none;}
+  .eyebrow{
+    font-family:var(--font-eyebrow); font-style:italic; color:var(--accent-dark);
+    font-size:0.82rem; letter-spacing:.02em; margin:0 0 2px;
+  }
+  .header-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
+  .print-tip{
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:0.82rem; color:var(--accent-dark); background:var(--accent-soft);
+    border:1px solid var(--accent); border-radius:var(--radius-sm);
+    padding:9px 12px; margin:4px 0 0;
+  }
+  .print-tip strong{color:var(--accent-dark);}
+  .print-tip .ico{flex:none; font-size:1rem; line-height:1.3;}
+  .print-group{display:flex; gap:6px; align-items:center;}
+  .print-group select{width:auto; border-radius:var(--radius-sm); padding:9px 8px;}
+
+  .field-row{display:grid; gap:14px; margin-bottom:14px;}
+  .field-row.two-col{grid-template-columns:1fr 1fr;}
+  .field-row.three-col{grid-template-columns:1.4fr 1fr 1.2fr;}
+  @media (max-width:760px){
+    .field-row.two-col, .field-row.three-col{grid-template-columns:1fr;}
+  }
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field-block{display:flex; flex-direction:column; gap:8px; margin-bottom:18px;}
+  .field-label{font-size:0.8rem; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em;}
+  .field-label em{font-style:italic; text-transform:none; font-weight:400; font-family:var(--font-eyebrow); letter-spacing:0;}
+
+  .checkbox-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 18px;
+    background:var(--surface-soft); border:1px solid var(--line-soft);
+    border-radius:var(--radius-md); padding:14px 16px;
+  }
+  @media (max-width:600px){ .checkbox-grid{grid-template-columns:1fr;} }
+  .checkbox{display:flex; align-items:flex-start; gap:8px; font-size:0.9rem; cursor:pointer; line-height:1.35;}
+  .checkbox input{width:auto; accent-color:var(--accent); cursor:pointer; margin-top:3px;}
+  .otros-row{
+    grid-column:1 / -1; display:flex; align-items:center; gap:10px;
+    padding-top:6px; border-top:1px dashed var(--line);
+  }
+  .otros-row span{font-size:0.9rem; color:var(--ink-soft); white-space:nowrap;}
+  .otros-row input[type="text"]{flex:1;}
+
+  .pill-toggle{display:flex; gap:8px;}
+  .pill{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+    border:1px solid var(--line); border-radius:999px; padding:8px 12px;
+    cursor:pointer; font-size:0.88rem; font-weight:600; color:var(--ink-soft);
+  }
+  .pill input{position:absolute; opacity:0; width:0; height:0;}
+  .pill-positive:has(input:checked){background:var(--positive-soft); border-color:var(--positive); color:var(--positive);}
+  .pill-negative:has(input:checked){background:var(--negative-soft); border-color:var(--negative); color:var(--negative);}
+
+  .card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);
+    margin-top:30px;
+  }
+  .tab-label{
+    display:inline-flex; align-items:center;
+    background:var(--accent); color:#fff;
+    font-family:var(--font-eyebrow); font-style:italic; font-size:0.85rem;
+    padding:7px 20px 7px 16px; border-radius:10px 14px 0 0;
+    margin-left:20px; transform:translateY(1px);
+  }
+  .closing-card .tab-label{background:var(--accent-dark);}
+  .card-body{padding:22px 24px 26px;}
+
+  .measures-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:6px;}
+  @media (max-width:760px){ .measures-row{grid-template-columns:1fr;} }
+  .measures-col{
+    border:1px solid var(--line-soft); border-radius:var(--radius-md);
+    background:var(--surface-soft); padding:14px 16px;
+  }
+  .measures-title{
+    font-size:0.78rem; font-weight:700; color:var(--accent-dark);
+    text-transform:uppercase; letter-spacing:.05em; margin:0 0 10px;
+  }
+  .measures-list{display:flex; flex-direction:column; gap:8px; margin-bottom:4px;}
+  .repite-block{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);}
+  .repite-label{display:block; font-size:0.86rem; color:var(--ink-soft); margin-bottom:6px;}
+  .repite-opts{display:flex; flex-wrap:wrap; gap:6px;}
+  .repite-opt{
+    border:1px solid var(--line); border-radius:999px; padding:5px 12px;
+    font-size:0.82rem; cursor:pointer; color:var(--ink-soft); position:relative;
+  }
+  .repite-opt input{position:absolute; opacity:0; width:0; height:0;}
+  .repite-opt:has(input:checked){background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); font-weight:600;}
+
+  .inline-fields{display:flex; gap:8px;}
+
+  /* ---------- Help dialog ---------- */
+  dialog{
+    border:none; border-radius:var(--radius-lg); padding:0;
+    max-width:560px; width:90vw; box-shadow:var(--shadow-md);
+  }
+  dialog::backdrop{background:rgba(36,26,20,0.45);}
+  .dialog-head{
+    background:var(--accent); color:#fff; padding:18px 24px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .dialog-head h2{font-size:1.1rem;}
+  .dialog-close{background:transparent; border:none; color:#fff; font-size:1.3rem; cursor:pointer; line-height:1;}
+  .dialog-body{padding:20px 24px 26px; max-height:60vh; overflow-y:auto; font-size:0.92rem; line-height:1.55; color:var(--ink-soft);}
+  .dialog-body h3{font-size:0.92rem; color:var(--ink); margin:18px 0 6px;}
+  .dialog-body h3:first-child{margin-top:0;}
+  .dialog-body ul{margin:0 0 4px; padding-left:20px;}
+  .dialog-body li{margin-bottom:4px;}
+  .dialog-body code{background:var(--surface-soft); padding:1px 5px; border-radius:4px; font-size:0.85em;}
+
+  /* ---------- Print ---------- */
+  #printArea{display:none;}
+  body.printing .app{display:none;}
+  body.printing #printArea{display:block;}
+
+  .pr-doc{font-family:Georgia, "Times New Roman", serif; color:#241A14; width:100%;}
+  .pr-doc-header{display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #9A5A22; padding-bottom:8px; margin-bottom:12px;}
+  .pr-doc-header h1{font-size:1.25rem; margin:0;}
+  .pr-doc-header .pr-sub{font-size:0.84rem; font-style:italic; color:#9A5A22; text-align:right;}
+  .pr-meta-table{width:100%; border-collapse:collapse; margin-bottom:10px; font-size:0.82rem;}
+  .pr-meta-table td{border:1px solid #DCD2C4; padding:4px 8px;}
+  .pr-meta-table td.lbl{font-weight:700; width:13%; background:#F6F4F0; white-space:nowrap;}
+  .pr-section-title{
+    font-weight:700; font-size:0.88rem; background:#EEF1EE; border:1px solid #DCD2C4; border-radius:4px;
+    padding:5px 10px; margin:10px 0 6px; break-inside:avoid; page-break-inside:avoid; break-after:avoid; page-break-after:avoid;
+  }
+  .pr-block{
+    border:1px solid #DCD2C4; border-radius:4px; padding:9px 12px; font-size:0.82rem;
+    margin-bottom:8px; page-break-inside:avoid; break-inside:avoid;
+  }
+  .pr-block-label{font-weight:700; margin:0 0 4px; font-size:0.82rem;}
+  .pr-block-label.pr-mt{margin-top:10px;}
+  .pr-text{margin:0;}
+  .pr-muted{color:#9A8B7E;}
+  .pr-check-list{display:grid; grid-template-columns:1fr 1fr; gap:3px 12px; margin:0;}
+  .pr-check-list.single{grid-template-columns:1fr;}
+  .pr-measures-cols{display:grid; grid-template-columns:1fr 1fr; gap:0 18px;}
+  .pr-measures-cols h4{font-size:0.8rem; margin:0 0 4px;}
+  .pr-table{width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:2px;}
+  .pr-table th, .pr-table td{border:1px solid #DCD2C4; padding:4px 8px; text-align:left;}
+  .pr-table th{background:#F6F4F0; font-size:0.7rem; text-transform:uppercase;}
+  .pr-trim-wrap{margin-bottom:4px;}
+  .pr-valoracion-line{margin:0;}
+  .pr-valoracion{font-weight:700;}
+  .pr-valoracion.positiva{color:#2E8B57;}
+  .pr-valoracion.negativa{color:#B5572E;}
+  .pr-keep-together{page-break-inside:avoid; break-inside:avoid;}
+  .pr-footer{
+    margin-top:46px; padding-top:14px; border-top:1px solid #ECE4D8;
+    display:flex; justify-content:space-between; align-items:flex-end; font-size:0.82rem;
+  }
+  .pr-sign-line{margin-top:30px; border-top:1px solid #241A14; width:200px; text-align:center; padding-top:4px; font-size:0.76rem; color:#665448;}
+  .pr-generated{margin-top:14px; font-size:0.66rem; color:#9A8B7E; text-align:right; font-family:var(--font-body);}
+
+  @media print{
+    @page{ size:A4; margin:14mm 13mm; }
+    body{background:#fff;}
+  }
+
+  @media (max-width:880px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:relative; height:auto; max-height:46vh;}
+    .workspace{padding:22px 18px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12a7 7 0 1 0 1.6-4.5M5 12V6.5M5 12h5.5" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div>
+        <p class="brand-title">Plan de Repetición</p>
+        <p class="brand-sub">Alumnado que no promociona de curso</p>
+      </div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button id="btnNew" class="btn btn-primary btn-block">+ Nuevo plan</button>
+    </div>
+    <div class="search-wrap">
+      <input id="searchBox" type="search" placeholder="Buscar alumno/a, materia, curso…" aria-label="Buscar planes">
+    </div>
+
+    <ul id="planList" class="plan-list" aria-label="Lista de planes guardados"></ul>
+
+    <div class="sidebar-footer">
+      <button id="btnHelp" class="btn btn-ghost btn-sm">ℹ️ Cómo funciona este plan</button>
+      <button id="btnExport" class="btn btn-ghost btn-sm">⭳ Exportar copia de seguridad</button>
+      <button id="btnImport" class="btn btn-ghost btn-sm">⭱ Importar copia de seguridad</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <p id="saveStatus" class="save-status">Cargando…</p>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div id="storageBanner" class="storage-banner">
+      Este navegador no permite guardar datos automáticamente sobre este archivo. Tu trabajo se mantendrá mientras no cierres la página; usa <strong>«Exportar copia de seguridad»</strong> con frecuencia para no perderlo.
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <h2>Todavía no hay ningún plan de repetición</h2>
+      <p>Crea una ficha por cada alumno/a y materia para planificar las medidas del curso que repite.</p>
+      <button class="btn btn-primary" onclick="newPlan()">+ Crear el primer plan</button>
+    </div>
+
+    <div id="formArea" class="form-area"></div>
+  </main>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<dialog id="helpDialog">
+  <div class="dialog-head">
+    <h2>Cómo funciona el Plan de Repetición</h2>
+    <button class="dialog-close" onclick="document.getElementById('helpDialog').close()" aria-label="Cerrar">×</button>
+  </div>
+  <div class="dialog-body">
+    <h3>¿A quién va dirigido?</h3>
+    <p>Este plan está pensado para el alumnado que <strong>no promociona de curso</strong>. Debe elaborarlo el profesorado de las materias no superadas.</p>
+    <h3>Puesta en marcha</h3>
+    <ul>
+      <li>Crea una ficha por cada alumno/a y materia, y completa los datos generales (alumno/a, materia, curso).</li>
+      <li>Rellena el primer trimestre en cuanto empiece el seguimiento, marcando las medidas de Nivel II y Nivel III que correspondan.</li>
+    </ul>
+    <h3>Seguimiento</h3>
+    <ul>
+      <li>Se realiza a lo largo de todo el curso, de forma pautada y trimestre a trimestre.</li>
+      <li>Conviene revisar y actualizar las medidas propuestas en cada trimestre según la evolución del alumno o alumna.</li>
+    </ul>
+    <h3>Cierre</h3>
+    <ul>
+      <li>El plan se considera finalizado al terminar el curso, con la valoración final y las observaciones que correspondan.</li>
+    </ul>
+    <h3>Guardado y copias de seguridad</h3>
+    <ul>
+      <li>Esta aplicación guarda los datos automáticamente en este dispositivo y navegador, sin conexión a internet.</li>
+      <li>Para llevar tus planes a otro equipo, o como copia de seguridad periódica, usa <strong>«Exportar copia de seguridad»</strong>; para recuperarlos, usa <strong>«Importar copia de seguridad»</strong>.</li>
+      <li>Si guardas un informe impreso como PDF, te sugerimos nombrarlo así: <code>PrimerApellido_SegundoApellido_Nombre_Materia_Curso</code> (ejemplo: <code>Martínez_Pérez_Antonio_Matemáticas_1ESO</code>).</li>
+    </ul>
+    <h3>Antes de imprimir</h3>
+    <ul>
+      <li>Los informes se imprimen en horizontal para aprovechar mejor el espacio.</li>
+      <li>En el diálogo de impresión, abre <strong>«Más ajustes»</strong> y desactiva <strong>«Encabezados y pies de página»</strong>: así no se imprimirán la ruta del archivo, la fecha ni la numeración que añade el propio navegador.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+/* ======================= Configuración y datos ======================= */
+
+const STORAGE_KEY = 'planRepeticion.v1';
+const ORDINALES = ['Primer trimestre', 'Segundo trimestre', 'Evaluación Final'];
+
+const MOTIVOS_DEF = [
+  {key:'absentismo', label:'Absentismo'},
+  {key:'enfermedad', label:'Enfermedad'},
+  {key:'motivacion', label:'Falta de motivación'},
+  {key:'trabajo', label:'Falta de trabajo y estudio suficiente'},
+  {key:'aprendizaje', label:'Dificultades de aprendizaje'},
+  {key:'sociofamiliar', label:'Problemática sociofamiliar'},
+];
+
+const NIVEL2_DEF = [
+  {key:'multinivel', label:'Programaciones didácticas multinivel'},
+  {key:'refuerzo', label:'Actividades de refuerzo'},
+  {key:'cooperativo', label:'Trabajo cooperativo'},
+  {key:'ajustes', label:'Ajustes de los procedimientos e instrumentos de evaluación'},
+  {key:'docenciaCompartida', label:'Docencia compartida'},
+];
+
+const NIVEL3_DEF = [
+  {key:'adecuacion', label:'Adecuación personalizada de las programaciones didácticas, priorización de las competencias y saberes o contenidos'},
+  {key:'acompanamiento', label:'Acompañamiento y apoyo personalizado y refuerzo pedagógico'},
+  {key:'intensivo', label:'Actuaciones y programas de enseñanza intensiva de las lenguas oficiales para el alumnado recién llegado'},
+];
+
+const REPITE_OPTS = [
+  {value:'PAC', label:'PAC'},
+  {value:'PDC3', label:'PDC 3.º'},
+  {value:'PDC4', label:'PDC 4.º'},
+  {value:'FPB', label:'FPB'},
+];
+
+let state = { plans: [], currentId: null };
+let currentPlan = null;
+let storageOK = true;
+let saveTimer = null;
+
+/* ======================= Utilidades ======================= */
+
+function genId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+function esc(str){
+  return (str === undefined || str === null ? '' : String(str))
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escNl(str){ return esc(str).replace(/\n/g,'<br>'); }
+
+function setPath(obj, path, value){
+  const keys = path.split('.');
+  let cur = obj;
+  for(let i=0;i<keys.length-1;i++){ cur = cur[keys[i]]; }
+  cur[keys[keys.length-1]] = value;
+}
+
+function checkSym(bool){ return bool ? '☑' : '☐'; }
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+}
+
+function testStorage(){
+  try{ localStorage.setItem('__t__','1'); localStorage.removeItem('__t__'); return true; }
+  catch(e){ return false; }
+}
+
+/* ======================= Modelo de datos ======================= */
+
+function blankMotivos(){
+  return {absentismo:false, enfermedad:false, motivacion:false, trabajo:false, aprendizaje:false, sociofamiliar:false, otrosTexto:''};
+}
+function blankMedidas(){
+  return {
+    nivel2:{multinivel:false, refuerzo:false, cooperativo:false, ajustes:false, docenciaCompartida:false, otrosTexto:''},
+    nivel3:{adecuacion:false, acompanamiento:false, intensivo:false, repite:'', otrosTexto:''}
+  };
+}
+function blankTrimestre(){
+  return {
+    profesor:'',
+    motivos: blankMotivos(),
+    saberes:'',
+    medidas: blankMedidas(),
+    otrasValoraciones:'',
+    valoracion:''
+  };
+}
+function blankPlan(){
+  return {
+    id: genId(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    alumno:'', materia:'', curso:'', centro:'',
+    lugar:'', fecha:'',
+    trimestres:[blankTrimestre(), blankTrimestre(), blankTrimestre()],
+    valoracionFinal:'',
+    nota:''
+  };
+}
+
+/* ======================= Persistencia ======================= */
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.plans)) return parsed;
+    }
+  }catch(e){ console.warn('No se pudo leer el almacenamiento local', e); }
+  return { plans: [], currentId: null };
+}
+
+function schedulePersist(){
+  const el = document.getElementById('saveStatus');
+  if (el){ el.textContent = 'Guardando…'; el.classList.remove('ok','warn'); }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 450);
+}
+
+function persist(){
+  const el = document.getElementById('saveStatus');
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageOK = true;
+    const now = new Date();
+    if (el){
+      el.textContent = 'Guardado · ' + now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      el.classList.add('ok'); el.classList.remove('warn');
+    }
+  }catch(e){
+    storageOK = false;
+    if (el){ el.textContent = 'No se pudo guardar. Usa "Exportar copia de seguridad".'; el.classList.add('warn'); }
+  }
+}
+
+/* ======================= Render: barra lateral ======================= */
+
+function renderSidebar(){
+  const list = document.getElementById('planList');
+  const filter = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+  const plans = state.plans
+    .slice()
+    .sort((a,b)=> b.updatedAt - a.updatedAt)
+    .filter(p=>{
+      if(!filter) return true;
+      return (p.alumno+' '+p.materia+' '+p.curso).toLowerCase().includes(filter);
+    });
+
+  if (plans.length === 0){
+    list.innerHTML = '<li class="empty-list">'+(filter ? 'No hay resultados para tu búsqueda.' : 'Aún no has creado ningún plan.')+'</li>';
+    return;
+  }
+
+  list.innerHTML = plans.map(p=>{
+    const badgeClass = p.valoracionFinal === 'positiva' ? 'positiva' : (p.valoracionFinal === 'negativa' ? 'negativa' : '');
+    const name = p.alumno ? esc(p.alumno) : 'Alumno/a sin nombre';
+    const sub = [p.materia, p.curso].filter(Boolean).join(' · ') || 'Sin materia ni curso';
+    return '<li class="plan-item '+(p.id===state.currentId?'active':'')+'" id="plan-item-'+p.id+'" onclick="selectPlan(\''+p.id+'\')">'
+      + '<div class="plan-item-text">'
+      +   '<p class="plan-item-name">'+name+'</p>'
+      +   '<p class="plan-item-sub">'+esc(sub)+'</p>'
+      + '</div>'
+      + '<span class="plan-item-badge '+badgeClass+'" title="Valoración final"></span>'
+      + '</li>';
+  }).join('');
+}
+
+function syncSidebarItem(plan){
+  const li = document.getElementById('plan-item-'+plan.id);
+  if (!li) return;
+  li.querySelector('.plan-item-name').textContent = plan.alumno ? plan.alumno : 'Alumno/a sin nombre';
+  li.querySelector('.plan-item-sub').textContent = [plan.materia, plan.curso].filter(Boolean).join(' · ') || 'Sin materia ni curso';
+  const badge = li.querySelector('.plan-item-badge');
+  badge.classList.remove('positiva','negativa');
+  if (plan.valoracionFinal === 'positiva') badge.classList.add('positiva');
+  if (plan.valoracionFinal === 'negativa') badge.classList.add('negativa');
+}
+
+/* ======================= Render: formulario principal ======================= */
+
+function motivosCheckboxesHTML(i, motivos){
+  const boxes = MOTIVOS_DEF.map(m=>
+    '<label class="checkbox"><input type="checkbox" data-path="trimestres.'+i+'.motivos.'+m.key+'" '+(motivos[m.key]?'checked':'')+'><span>'+m.label+'</span></label>'
+  ).join('');
+  const otros = '<div class="otros-row"><span>Otros:</span><input type="text" data-path="trimestres.'+i+'.motivos.otrosTexto" value="'+esc(motivos.otrosTexto)+'" placeholder="Especifica el motivo…"></div>';
+  return boxes + otros;
+}
+
+function medidasHTML(i, medidas){
+  const n2 = medidas.nivel2, n3 = medidas.nivel3;
+  const n2boxes = NIVEL2_DEF.map(m=>
+    '<label class="checkbox"><input type="checkbox" data-path="trimestres.'+i+'.medidas.nivel2.'+m.key+'" '+(n2[m.key]?'checked':'')+'><span>'+m.label+'</span></label>'
+  ).join('');
+  const n3boxes = NIVEL3_DEF.map(m=>
+    '<label class="checkbox"><input type="checkbox" data-path="trimestres.'+i+'.medidas.nivel3.'+m.key+'" '+(n3[m.key]?'checked':'')+'><span>'+m.label+'</span></label>'
+  ).join('');
+  const repiteOpts = REPITE_OPTS.map(o=>
+    '<label class="repite-opt"><input type="radio" name="repite-'+i+'" data-path="trimestres.'+i+'.medidas.nivel3.repite" value="'+o.value+'" '+(n3.repite===o.value?'checked':'')+'><span>'+o.label+'</span></label>'
+  ).join('');
+
+  return ''
+  + '<div class="measures-row">'
+  +   '<div class="measures-col">'
+  +     '<p class="measures-title">Nivel II</p>'
+  +     '<div class="measures-list">'+n2boxes+'</div>'
+  +     '<div class="otros-row" style="border-top:1px dashed var(--line); padding-top:8px; margin-top:4px;">'
+  +       '<span>Otras:</span><input type="text" data-path="trimestres.'+i+'.medidas.nivel2.otrosTexto" value="'+esc(n2.otrosTexto)+'" placeholder="Especifica…">'
+  +     '</div>'
+  +   '</div>'
+  +   '<div class="measures-col">'
+  +     '<p class="measures-title">Nivel III</p>'
+  +     '<div class="measures-list">'+n3boxes+'</div>'
+  +     '<div class="repite-block">'
+  +       '<span class="repite-label">Repite con un programa:</span>'
+  +       '<div class="repite-opts">'+repiteOpts+'</div>'
+  +     '</div>'
+  +     '<div class="otros-row" style="border-top:1px dashed var(--line); padding-top:8px; margin-top:10px;">'
+  +       '<span>Otras:</span><input type="text" data-path="trimestres.'+i+'.medidas.nivel3.otrosTexto" value="'+esc(n3.otrosTexto)+'" placeholder="Especifica…">'
+  +     '</div>'
+  +   '</div>'
+  + '</div>';
+}
+
+function trimestreCardHTML(plan, i){
+  const t = plan.trimestres[i];
+  return ''
+  + '<section class="card trimester-card" data-trim="'+i+'">'
+  +   '<div class="tab-label">'+ORDINALES[i]+'</div>'
+  +   '<div class="card-body">'
+  +     '<div class="field-row two-col">'
+  +       '<label class="field"><span class="field-label">Profesor/a</span>'
+  +         '<input type="text" data-path="trimestres.'+i+'.profesor" value="'+esc(t.profesor)+'" placeholder="Nombre del profesor o profesora"></label>'
+  +       '<div class="field"><span class="field-label">Valoración del trimestre</span>'
+  +         '<div class="pill-toggle">'
+  +           '<label class="pill pill-positive"><input type="radio" name="val-'+i+'" data-path="trimestres.'+i+'.valoracion" value="positiva" '+(t.valoracion==='positiva'?'checked':'')+'><span>Positiva</span></label>'
+  +           '<label class="pill pill-negative"><input type="radio" name="val-'+i+'" data-path="trimestres.'+i+'.valoracion" value="negativa" '+(t.valoracion==='negativa'?'checked':'')+'><span>Negativa</span></label>'
+  +         '</div></div>'
+  +     '</div>'
+
+  +     '<div class="field-block">'
+  +       '<span class="field-label">Motivos de la no superación de la materia</span>'
+  +       '<div class="checkbox-grid">'+motivosCheckboxesHTML(i, t.motivos)+'</div>'
+  +     '</div>'
+
+  +     '<label class="field-block"><span class="field-label">Saberes básicos no alcanzados <em>(referencia a la programación de aula)</em></span>'
+  +       '<textarea data-path="trimestres.'+i+'.saberes" rows="3" placeholder="Describe los saberes básicos que el alumno/a no ha alcanzado…">'+esc(t.saberes)+'</textarea></label>'
+
+  +     '<div class="field-block">'
+  +       '<span class="field-label">Medidas propuestas para el curso <em>(marca las que consideres adecuadas para el alumno/a)</em></span>'
+  +       (medidasHTML(i, t.medidas))
+  +     '</div>'
+
+  +     '<label class="field-block"><span class="field-label">Otras valoraciones</span>'
+  +       '<textarea data-path="trimestres.'+i+'.otrasValoraciones" rows="2" placeholder="Otras observaciones sobre este trimestre…">'+esc(t.otrasValoraciones)+'</textarea></label>'
+  +   '</div>'
+  + '</section>';
+}
+
+function closingCardHTML(plan){
+  return ''
+  + '<section class="card closing-card">'
+  +   '<div class="tab-label">Cierre del plan</div>'
+  +   '<div class="card-body">'
+  +     '<div class="field-row two-col">'
+  +       '<div class="field"><span class="field-label">Valoración final</span>'
+  +         '<div class="pill-toggle">'
+  +           '<label class="pill pill-positive"><input type="radio" name="val-final" data-path="valoracionFinal" value="positiva" '+(plan.valoracionFinal==='positiva'?'checked':'')+'><span>Positiva</span></label>'
+  +           '<label class="pill pill-negative"><input type="radio" name="val-final" data-path="valoracionFinal" value="negativa" '+(plan.valoracionFinal==='negativa'?'checked':'')+'><span>Negativa</span></label>'
+  +         '</div></div>'
+  +       '<div class="field"><span class="field-label">Lugar y fecha</span>'
+  +         '<div class="inline-fields">'
+  +           '<input type="text" data-path="lugar" value="'+esc(plan.lugar)+'" placeholder="Localidad">'
+  +           '<input type="date" data-path="fecha" value="'+esc(plan.fecha)+'">'
+  +         '</div></div>'
+  +     '</div>'
+  +     '<label class="field-block"><span class="field-label">Nota / observaciones generales</span>'
+  +       '<textarea data-path="nota" rows="3" placeholder="Observaciones adicionales sobre el seguimiento del plan…">'+esc(plan.nota)+'</textarea></label>'
+  +   '</div>'
+  + '</section>';
+}
+
+function headerHTML(plan){
+  return ''
+  + '<div class="ficha-header">'
+  +   '<p class="eyebrow">Ficha de seguimiento · Plan de Repetición</p>'
+  +   '<div class="ficha-header-top">'
+  +     '<input class="alumno-input" type="text" data-path="alumno" value="'+esc(plan.alumno)+'" placeholder="Apellidos y nombre del alumno/a">'
+  +     '<div class="header-actions">'
+  +       '<div class="print-group">'
+  +         '<select id="printTrimSelect" aria-label="Elegir trimestre a imprimir">'
+  +           '<option value="0">1.er trimestre</option>'
+  +           '<option value="1">2.º trimestre</option>'
+  +           '<option value="2">Evaluación Final</option>'
+  +         '</select>'
+  +         '<button class="btn btn-secondary" id="btnPrintTrim">Imprimir evaluación</button>'
+  +       '</div>'
+  +       '<button class="btn btn-primary" id="btnPrintCompleto">Imprimir informe completo</button>'
+  +       '<button class="btn btn-danger-ghost" id="btnDeletePlan">Eliminar</button>'
+  +     '</div>'
+  +   '</div>'
+  +   '<p class="print-tip"><span class="ico">⚠️</span><span>Antes de imprimir: en el diálogo de impresión, despliega <strong>«Más ajustes»</strong> y desactiva <strong>«Encabezados y pies de página»</strong> para que no aparezcan la ruta del archivo ni la fecha en el papel.</span></p>'
+  +   '<div class="field-row three-col">'
+  +     '<label class="field"><span class="field-label">Materia</span><input type="text" data-path="materia" value="'+esc(plan.materia)+'" placeholder="p. ej. Matemáticas"></label>'
+  +     '<label class="field"><span class="field-label">Curso</span><input type="text" data-path="curso" value="'+esc(plan.curso)+'" placeholder="p. ej. 3.º ESO"></label>'
+  +     '<label class="field"><span class="field-label">Centro educativo</span><input type="text" data-path="centro" value="'+esc(plan.centro)+'" placeholder="Opcional"></label>'
+  +   '</div>'
+  + '</div>';
+}
+
+function renderForm(){
+  const formArea = document.getElementById('formArea');
+  const emptyState = document.getElementById('emptyState');
+
+  if (!currentPlan){
+    formArea.innerHTML = '';
+    emptyState.style.display = state.plans.length ? 'none' : 'block';
+    if (state.plans.length){
+      formArea.innerHTML = '<div class="empty-state"><h2>Selecciona un plan</h2><p>Elige una ficha de la lista de la izquierda, o crea una nueva.</p></div>';
+    }
+    return;
+  }
+  emptyState.style.display = 'none';
+
+  let html = headerHTML(currentPlan);
+  for (let i=0;i<3;i++) html += trimestreCardHTML(currentPlan, i);
+  html += closingCardHTML(currentPlan);
+  formArea.innerHTML = html;
+
+  document.getElementById('btnPrintTrim').addEventListener('click', ()=>{
+    const idx = parseInt(document.getElementById('printTrimSelect').value, 10);
+    printScope({type:'trimestre', index: idx});
+  });
+  document.getElementById('btnPrintCompleto').addEventListener('click', ()=> printScope({type:'completo'}));
+  document.getElementById('btnDeletePlan').addEventListener('click', deleteCurrentPlan);
+}
+
+/* ======================= Acciones de planes ======================= */
+
+function newPlan(){
+  const plan = blankPlan();
+  state.plans.unshift(plan);
+  state.currentId = plan.id;
+  currentPlan = plan;
+  persist();
+  renderSidebar();
+  renderForm();
+  setTimeout(()=>{ const inp = document.querySelector('.alumno-input'); if(inp) inp.focus(); }, 30);
+}
+
+function selectPlan(id){
+  const plan = state.plans.find(p=>p.id===id);
+  if (!plan) return;
+  state.currentId = id;
+  currentPlan = plan;
+  persist();
+  renderSidebar();
+  renderForm();
+}
+
+function deleteCurrentPlan(){
+  if (!currentPlan) return;
+  const label = currentPlan.alumno || 'esta ficha sin nombre';
+  if (!confirm('¿Eliminar el plan de "'+label+'"? Esta acción no se puede deshacer.')) return;
+  state.plans = state.plans.filter(p=>p.id!==currentPlan.id);
+  state.currentId = state.plans[0] ? state.plans[0].id : null;
+  currentPlan = state.plans.find(p=>p.id===state.currentId) || null;
+  persist();
+  renderSidebar();
+  renderForm();
+}
+
+/* ======================= Eventos de formulario (delegación) ======================= */
+
+document.getElementById('formArea').addEventListener('input', (e)=>{
+  const t = e.target;
+  if (!currentPlan || !t.dataset) return;
+  if (t.dataset.path){
+    const value = t.type === 'checkbox' ? t.checked : t.value;
+    setPath(currentPlan, t.dataset.path, value);
+    currentPlan.updatedAt = Date.now();
+    schedulePersist();
+    syncSidebarItem(currentPlan);
+  }
+});
+
+document.getElementById('btnNew').addEventListener('click', newPlan);
+document.getElementById('searchBox').addEventListener('input', renderSidebar);
+document.getElementById('btnHelp').addEventListener('click', ()=> document.getElementById('helpDialog').showModal());
+
+/* ======================= Exportar / Importar ======================= */
+
+document.getElementById('btnExport').addEventListener('click', ()=>{
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'plan_de_repeticion_backup_'+todayStr()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.plans)) throw new Error('Formato no reconocido');
+      const count = parsed.plans.length;
+      if (!confirm('Se importarán '+count+' plan(es). Esto sustituirá todos los datos actuales de esta aplicación. ¿Continuar?')) return;
+      state = parsed;
+      state.currentId = state.plans[0] ? state.plans[0].id : null;
+      currentPlan = state.plans.find(p=>p.id===state.currentId) || null;
+      persist();
+      renderSidebar();
+      renderForm();
+    }catch(err){
+      alert('No se ha podido leer el archivo. Comprueba que sea una copia de seguridad exportada desde esta misma aplicación.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+/* ======================= Impresión ======================= */
+
+function printMedidasHTML(medidas){
+  const n2 = medidas.nivel2, n3 = medidas.nivel3;
+  const n2items = NIVEL2_DEF.map(m=> '<div>'+checkSym(n2[m.key])+' '+m.label+'</div>').join('')
+    + (n2.otrosTexto ? '<div>☑ Otras: '+esc(n2.otrosTexto)+'</div>' : '<div>☐ Otras</div>');
+  const repiteLine = n3.repite
+    ? '<div>☑ Repite con un programa: <strong>'+esc(REPITE_OPTS.find(o=>o.value===n3.repite) ? REPITE_OPTS.find(o=>o.value===n3.repite).label : n3.repite)+'</strong></div>'
+    : '<div>☐ Repite con un programa</div>';
+  const n3items = NIVEL3_DEF.map(m=> '<div>'+checkSym(n3[m.key])+' '+m.label+'</div>').join('')
+    + repiteLine
+    + (n3.otrosTexto ? '<div>☑ Otras: '+esc(n3.otrosTexto)+'</div>' : '<div>☐ Otras</div>');
+
+  return '<div class="pr-measures-cols">'
+    + '<div><h4>Nivel II</h4><div class="pr-check-list single">'+n2items+'</div></div>'
+    + '<div><h4>Nivel III</h4><div class="pr-check-list single">'+n3items+'</div></div>'
+    + '</div>';
+}
+
+function printSectionTrimestreHTML(plan, i){
+  const t = plan.trimestres[i];
+  const motivosHtml = MOTIVOS_DEF.map(m=> '<div>'+checkSym(t.motivos[m.key])+' '+m.label+'</div>').join('')
+    + (t.motivos.otrosTexto ? '<div style="grid-column:1/-1">☑ Otros: '+esc(t.motivos.otrosTexto)+'</div>' : '<div style="grid-column:1/-1">☐ Otros</div>');
+
+  return ''
+  + '<div class="pr-trim-wrap">'
+  + '<div class="pr-section-title">'+ORDINALES[i]+ (t.profesor ? ' · Profesor/a: '+esc(t.profesor) : '') +'</div>'
+  + '<div class="pr-block">'
+  +   '<p class="pr-block-label">Motivos de la no superación de la materia</p>'
+  +   '<div class="pr-check-list">'+motivosHtml+'</div>'
+  +   '<p class="pr-block-label pr-mt">Saberes básicos no alcanzados <em>(ref. programación de aula)</em></p>'
+  +   '<p class="pr-text">'+(t.saberes ? escNl(t.saberes) : '<span class="pr-muted">No se han registrado.</span>')+'</p>'
+  + '</div>'
+  + '<div class="pr-block">'
+  +   '<p class="pr-block-label">Medidas propuestas para el curso</p>'
+  +   printMedidasHTML(t.medidas)
+  +   '<p class="pr-block-label pr-mt">Otras valoraciones</p>'
+  +   '<p class="pr-text">'+(t.otrasValoraciones ? escNl(t.otrasValoraciones) : '<span class="pr-muted">Sin observaciones.</span>')+'</p>'
+  +   '<p class="pr-valoracion-line" style="margin-top:8px;"><strong>Valoración: </strong><span class="pr-valoracion '+(t.valoracion||'')+'">'
+  +     (t.valoracion==='positiva' ? 'Positiva' : t.valoracion==='negativa' ? 'Negativa' : 'Sin determinar') + '</span></p>'
+  + '</div>'
+  + '</div>';
+}
+
+function printHeaderHTML(plan, subtitle){
+  return ''
+  + '<div class="pr-doc-header">'
+  +   '<div><h1>Plan de Repetición</h1></div>'
+  +   '<div class="pr-sub">'+subtitle+'</div>'
+  + '</div>'
+  + '<table class="pr-meta-table"><tbody>'
+  +   '<tr><td class="lbl">Alumno/a</td><td colspan="5">'+(plan.alumno ? esc(plan.alumno) : '—')+'</td></tr>'
+  +   '<tr><td class="lbl">Materia</td><td>'+(plan.materia?esc(plan.materia):'—')+'</td>'
+  +     '<td class="lbl">Curso</td><td>'+(plan.curso?esc(plan.curso):'—')+'</td>'
+  +     '<td class="lbl">Centro</td><td>'+(plan.centro?esc(plan.centro):'—')+'</td></tr>'
+  + '</tbody></table>';
+}
+
+function printFooterHTML(plan){
+  return ''
+  + '<div class="pr-footer">'
+  +   '<div>'+(plan.lugar?esc(plan.lugar):'_______________')+', a '+(plan.fecha ? new Date(plan.fecha+'T00:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}) : '_____ de _____________ de ______')+'</div>'
+  +   '<div class="pr-sign-line">Firma del profesorado</div>'
+  + '</div>'
+  + '<div class="pr-generated">Documento generado el '+new Date().toLocaleString('es-ES')+'</div>';
+}
+
+function renderPrintTrimestre(plan, idx){
+  const label = ORDINALES[idx];
+  const subtitle = /trimestre/i.test(label) ? 'Evaluación · '+label : label;
+  return '<div class="pr-doc">'
+    + printHeaderHTML(plan, subtitle)
+    + printSectionTrimestreHTML(plan, idx)
+    + printFooterHTML(plan)
+    + '</div>';
+}
+
+function renderPrintCompleto(plan){
+  let body = printHeaderHTML(plan, 'Informe completo');
+  for (let i=0;i<3;i++) body += printSectionTrimestreHTML(plan, i);
+  body += '<div class="pr-keep-together">'
+    + '<div class="pr-trim-wrap">'
+    + '<div class="pr-section-title">Cierre del plan</div>'
+    + '<div class="pr-block">'
+    +   '<p class="pr-valoracion-line" style="margin-bottom:8px;"><strong>Valoración final: </strong><span class="pr-valoracion '+(plan.valoracionFinal||'')+'">'
+    +     (plan.valoracionFinal==='positiva'?'Positiva':plan.valoracionFinal==='negativa'?'Negativa':'Sin determinar')+'</span></p>'
+    +   '<p class="pr-block-label">Nota / observaciones generales</p>'
+    +   '<p class="pr-text">'+(plan.nota?escNl(plan.nota):'<span class="pr-muted">Sin observaciones.</span>')+'</p>'
+    + '</div></div>'
+    + printFooterHTML(plan)
+    + '</div>';
+  return '<div class="pr-doc">'+body+'</div>';
+}
+
+function printScope(scope){
+  if (!currentPlan) return;
+  if (!currentPlan.alumno || !currentPlan.materia || !currentPlan.curso){
+    alert('Antes de imprimir, completa al menos el nombre del alumno/a, la materia y el curso en los datos generales.');
+    return;
+  }
+  const recordar = confirm(
+    'Antes de continuar:\n\n' +
+    'En el diálogo de impresión, despliega "Más ajustes" y desactiva "Encabezados y pies de página".\n' +
+    'Así no se imprimirán la ruta del archivo ni la fecha que añade el navegador.\n\n' +
+    'Pulsa Aceptar para abrir la vista de impresión.'
+  );
+  if (!recordar) return;
+  const printArea = document.getElementById('printArea');
+  printArea.innerHTML = scope.type === 'completo'
+    ? renderPrintCompleto(currentPlan)
+    : renderPrintTrimestre(currentPlan, scope.index);
+  document.body.classList.add('printing');
+  window.print();
+}
+window.addEventListener('afterprint', ()=> document.body.classList.remove('printing'));
+
+/* ======================= Inicio ======================= */
+
+function init(){
+  if (!testStorage()){
+    document.getElementById('storageBanner').classList.add('show');
+  }
+  state = loadState();
+  if (state.currentId){
+    currentPlan = state.plans.find(p=>p.id===state.currentId) || null;
+  }
+  renderSidebar();
+  renderForm();
+  const el = document.getElementById('saveStatus');
+  el.textContent = state.plans.length ? 'Todo guardado' : 'Listo para empezar';
+}
+
+init();
+</script>
+<script>
+// --- Registro del Service Worker (localhost, 127.0.0.1, o servido por HTTPS) ---
+if ('serviceWorker' in navigator && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'https:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
